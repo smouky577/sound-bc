@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 
 /** Where a condition value came from. Drives the colored dot on its chip. */
 enum class Source { BAROMETER, METEO, MANUAL }
@@ -69,16 +68,17 @@ class Prefs(private val context: Context) {
         val imported = stringPreferencesKey("imported")
     }
 
-    fun loadBlocking(): Settings = runBlocking {
+    /** Reads the saved settings. First read touches disk (and the old SharedPreferences migration). */
+    suspend fun load(): Settings {
         val p = try {
             context.store.data.first()
         } catch (_: Exception) {
-            return@runBlocking Settings()
+            return Settings()
         }
         val def = Settings()
         fun src(key: Preferences.Key<String>) =
             p[key]?.let { runCatching { Source.valueOf(it) }.getOrNull() } ?: Source.MANUAL
-        Settings(
+        return Settings(
             bulgarian = p[K.bg] ?: def.bulgarian,
             distance = p[K.d] ?: def.distance,
             v0 = p[K.v0] ?: def.v0,

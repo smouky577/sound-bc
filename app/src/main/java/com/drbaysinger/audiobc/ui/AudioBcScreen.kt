@@ -91,7 +91,7 @@ fun AudioBcScreen(vm: AudioBcViewModel = viewModel()) {
                 .imePadding()
                 .pointerInput(Unit) { detectTapGestures { focus.clearFocus() } },
         ) {
-            when (vm.screen) {
+            if (vm.ready) when (vm.screen) {
                 Screen.MAIN -> MainScreen(vm) { about = true }
                 Screen.RESULTS -> ResultsScreen(vm)
                 Screen.HISTORY -> HistoryScreen(vm)

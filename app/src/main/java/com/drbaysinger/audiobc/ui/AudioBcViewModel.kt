@@ -91,7 +91,10 @@ class AudioBcViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- persisted settings ----
-    var settings by mutableStateOf(prefs.loadBlocking())
+    var settings by mutableStateOf(Settings())
+        private set
+    /** False until the saved settings are read; the screen stays empty until then. */
+    var ready by mutableStateOf(false)
         private set
 
     // ---- screen / session state ----
@@ -138,7 +141,12 @@ class AudioBcViewModel(app: Application) : AndroidViewModel(app) {
     private var settingsJob: Job? = null
 
     init {
-        importedCount = imported().size
+        // Read off the main thread: the first DataStore read does disk IO.
+        viewModelScope.launch {
+            settings = withContext(Dispatchers.IO) { prefs.load() }
+            importedCount = imported().size
+            ready = true
+        }
     }
 
     fun text() = L10n(settings.bulgarian)
@@ -656,7 +664,8 @@ class AudioBcViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         chrono.disconnect()
-        if (recording) viewModelScope.launch { recorder.stop() }
+        // viewModelScope is already cancelled here, so stop the mic synchronously.
+        if (recording) recorder.abort()
         super.onCleared()
     }
 

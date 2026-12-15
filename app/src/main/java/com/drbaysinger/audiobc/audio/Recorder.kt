@@ -164,6 +164,31 @@ class Recorder(private val context: Context) {
         return out to synchronized(shots) { shots.map { it.copy() } }
     }
 
+    /**
+     * Stops at once without suspending, dropping the audio. For ViewModel.onCleared(),
+     * where viewModelScope is already cancelled. The mic is released when the read loop ends.
+     */
+    fun abort() {
+        val rec = record ?: return
+        record = null
+        val running = job
+        job = null
+        try {
+            rec.stop()
+        } catch (_: Exception) {
+        }
+        if (running == null) {
+            rec.release()
+            chunks.clear()
+        } else {
+            running.cancel()
+            running.invokeOnCompletion {
+                rec.release()
+                chunks.clear()
+            }
+        }
+    }
+
     private inner class Detector {
         var threshold = Double.MAX_VALUE
         private var lastStats = -1

@@ -11,13 +11,17 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun LanguageFlag(bulgarian: Boolean, onClick: () -> Unit) {
     Canvas(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = if (bulgarian) "Език: български" else "Language: English" }
             .padding(vertical = 8.dp)
             .size(width = 30.dp, height = 18.dp),
     ) {

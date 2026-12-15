@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AudioBC"
+rootProject.name = "SoundBC"
 include(":app")
