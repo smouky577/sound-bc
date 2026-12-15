@@ -86,6 +86,7 @@ class L10n(val bulgarian: Boolean) {
     // Messages
     val needInput = t("Запиши сесия или избери файлове.", "Record a session or pick files first.")
     val noShotsFound = t("Не са открити изстрели.", "No shots were found.")
+    val recordingStopped = t("Записът спря, защото приложението беше скрито.", "Recording stopped because the app was hidden.")
     val micFailed = t("Микрофонът не може да се стартира.", "Could not start the microphone.")
     val micDenied = t("Няма разрешение за микрофона.", "Microphone permission denied.")
     val chronoNoShots = t("HT3006 е свързан, но няма изстрели.", "HT3006 connected but has no shots.")

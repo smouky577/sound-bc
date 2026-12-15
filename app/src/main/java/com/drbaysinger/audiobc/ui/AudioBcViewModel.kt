@@ -331,6 +331,24 @@ class AudioBcViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * The app went to the background (Home, Back on Android 12+, another app).
+     * Android gives a hidden app no microphone, so the recording stops here and is
+     * analyzed as if Stop was pressed. If the entered values are invalid it is dropped.
+     */
+    fun onHidden() {
+        if (!recording || busy) return
+        analyze()
+        if (recording && !busy) {
+            viewModelScope.launch {
+                recorder.stop()
+                recording = false
+                live = null
+                message = text().recordingStopped
+            }
+        }
+    }
+
     // =============================== analysis ===============================
 
     fun analyze() {

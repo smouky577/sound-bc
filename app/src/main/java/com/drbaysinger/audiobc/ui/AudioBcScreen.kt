@@ -60,6 +60,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drbaysinger.audiobc.data.Source
 import com.drbaysinger.audiobc.net.Ht3006
@@ -76,6 +79,15 @@ fun AudioBcScreen(vm: AudioBcViewModel = viewModel()) {
         }
     }
     if (about) AboutDialog { about = false }
+    // Hidden app = no microphone on Android: stop the recording when the screen goes away.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) vm.onHidden()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     BackHandler(enabled = vm.screen != Screen.MAIN) {
         vm.screen = if (vm.screen == Screen.HISTORY && vm.shots.isNotEmpty()) Screen.RESULTS else Screen.MAIN
     }
