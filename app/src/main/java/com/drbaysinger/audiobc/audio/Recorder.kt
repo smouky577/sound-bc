@@ -128,7 +128,7 @@ class Recorder(private val context: Context) {
         return true
     }
 
-    /** Spectrogram of the last 1.5 s of raw audio, on an absolute level scale so silence stays dark. */
+    /** Spectrogram of the last 1.5 s of raw audio; room noise stays dark (see computeSpectrogram). */
     private fun liveSpec(): Spectrogram {
         val want = (sampleRate * 1.5).toInt()
         val raw = FloatArray(want)
@@ -140,7 +140,7 @@ class Recorder(private val context: Context) {
             while (i >= 0 && at > 0) raw[--at] = chunk[i--] / 32768f
             c--
         }
-        return computeSpectrogram(raw, sampleRate, 0.0, 1.5, cols = 150, rows = 96, minPeak = LIVE_MIN_PEAK, rangeDb = 60.0)
+        return computeSpectrogram(raw, sampleRate, 0.0, 1.5, cols = 150, rows = 96)
     }
 
     /** Stops and returns the full recording plus the shots found while it ran. */
